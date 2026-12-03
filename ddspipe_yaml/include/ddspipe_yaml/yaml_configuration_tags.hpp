@@ -190,10 +190,11 @@ constexpr const char* ENDPOINT_QOS_MODE_XML_STANDALONE_TAG("xml-standalone"); //
 constexpr const char* ENDPOINT_QOS_MODE_DISABLED_TAG("disabled"); //! XML endpoint profiles not looked up
 constexpr const char* ENDPOINT_PROFILE_NAME_TAG("endpoint-profile-name"); //! XML profile name to use for endpoint QoS lookup
 
-// IDL types tags
-constexpr const char* IDL_TYPES_PATHS_TAG("idl-types-paths"); //! IDL files to load types from
-constexpr const char* IDL_INCLUDE_PATHS_TAG("idl-include-paths"); //! Directories to search the IDL includes in
-constexpr const char* IDL_TYPES_PRIORITY_TAG("idl-types-priority"); //! Prefer the IDL types over the discovered ones
+// IDL configuration tags
+constexpr const char* IDL_TAG("idl"); //! Tag to read idl configuration
+constexpr const char* IDL_PATHS_TAG("paths"); //! IDL files and directories to load types from
+constexpr const char* IDL_INCLUDE_PATHS_TAG("include-paths"); //! Directories to search the IDL includes in
+constexpr const char* IDL_PRIORITY_TAG("priority"); //! Prefer the IDL types over the discovered ones
 
 // Old versions tags
 constexpr const char* PARTICIPANT_KIND_TAG_V1("type"); //! Participant Kind
