@@ -15,11 +15,13 @@
 #include <cpp_utils/testing/gtest_aux.hpp>
 #include <gtest/gtest.h>
 
+#include <map>
 #include <string>
 #include <vector>
 
 #include <fastdds/dds/xtypes/dynamic_types/DynamicType.hpp>
 #include <fastdds/dds/xtypes/dynamic_types/DynamicTypeMember.hpp>
+#include <fastdds/dds/xtypes/type_representation/detail/dds_xtypes_typeobject.hpp>
 
 #include <cpp_utils/ReturnCode.hpp>
 
@@ -79,6 +81,44 @@ TEST(IdlTypesTest, load_keeps_first_definition)
 
     fastdds::dds::DynamicTypeMember::_ref_type member;
     EXPECT_EQ(fastdds::dds::RETCODE_OK, types[0]->get_member_by_name(member, "value"));
+}
+
+/**
+ * The type loaded from IDL is chosen by priority, or when the endpoint did not share its complete type.
+ */
+TEST(IdlTypesTest, resolve_type_identifier)
+{
+    fastdds::dds::xtypes::EquivalenceHash hash {};
+
+    hash[0] = 1;
+    fastdds::dds::xtypes::TypeIdentifier idl_identifier;
+    idl_identifier.equivalence_hash(hash);
+
+    hash[0] = 2;
+    fastdds::dds::xtypes::TypeIdentifier complete_identifier;
+    complete_identifier.equivalence_hash(hash);
+
+    fastdds::dds::xtypes::TypeIdentifier minimal_identifier;
+    minimal_identifier.equivalence_hash(hash);
+    minimal_identifier._d(fastdds::dds::xtypes::EK_MINIMAL);
+
+    const fastdds::dds::xtypes::TypeIdentifier no_identifier;
+
+    const std::map<std::string, fastdds::dds::xtypes::TypeIdentifier> idl_types {{"Loaded", idl_identifier}};
+
+    // With priority, the type loaded from IDL is always chosen
+    EXPECT_EQ(idl_identifier, participants::resolve_type_identifier("Loaded", complete_identifier, idl_types, true));
+
+    // Without priority, only when the endpoint did not share its complete type
+    EXPECT_EQ(complete_identifier,
+            participants::resolve_type_identifier("Loaded", complete_identifier, idl_types, false));
+    EXPECT_EQ(idl_identifier, participants::resolve_type_identifier("Loaded", minimal_identifier, idl_types, false));
+    EXPECT_EQ(idl_identifier, participants::resolve_type_identifier("Loaded", no_identifier, idl_types, false));
+
+    // A type not loaded from IDL keeps the one of the endpoint
+    EXPECT_EQ(complete_identifier,
+            participants::resolve_type_identifier("NotLoaded", complete_identifier, idl_types, true));
+    EXPECT_EQ(no_identifier, participants::resolve_type_identifier("NotLoaded", no_identifier, idl_types, true));
 }
 
 int main(

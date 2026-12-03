@@ -24,6 +24,7 @@ set(TEST_LIST
         load_missing_file
         load_without_structs
         load_keeps_first_definition
+        resolve_type_identifier
     )
 
 set(TEST_EXTRA_LIBRARIES
