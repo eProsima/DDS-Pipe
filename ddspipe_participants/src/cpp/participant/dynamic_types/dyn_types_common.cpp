@@ -27,6 +27,7 @@
 
 #include <ddspipe_core/monitoring/producers/TopicsMonitorProducer.hpp>
 #include <ddspipe_core/types/dynamic_types/types.hpp>
+#include <ddspipe_participants/utils/idl_types.hpp>
 
 #include "dyn_types_common.hpp"
 #include "idl_types.hpp"
@@ -39,11 +40,11 @@ void load_configured_idl_types(
         const SimpleParticipantConfiguration& configuration,
         std::map<std::string, fastdds::dds::xtypes::TypeIdentifier>& idl_types)
 {
-    const auto& idl_types_paths = configuration.idl_types_paths;
+    const auto& idl_types_paths = configuration.idl_types.paths;
 
     // The causes are already logged, and the types that could be loaded are still used
     if (!idl_types_paths.empty() &&
-            register_idl_types({idl_types_paths.begin(), idl_types_paths.end()}, configuration.idl_include_paths,
+            register_idl_types({idl_types_paths.begin(), idl_types_paths.end()}, configuration.idl_types.include_paths,
             idl_types) != utils::ReturnCode::RETCODE_OK)
     {
         EPROSIMA_LOG_WARNING(DDSPIPE_DYNTYPES_PARTICIPANT,
@@ -68,17 +69,8 @@ void notify_type_discovered(
         return;
     }
 
-    auto type_identifier = type_info.complete().typeid_with_size().type_id();
-
-    // The types loaded from IDL are matched by name, and are used either by priority or because the endpoint
-    // did not share its type
-    const auto idl_type = idl_types.find(type_name);
-
-    if (idl_type != idl_types.end() &&
-            (idl_types_priority || fastdds::dds::xtypes::EK_COMPLETE != type_identifier._d()))
-    {
-        type_identifier = idl_type->second;
-    }
+    const auto type_identifier = resolve_type_identifier(type_name, type_info.complete().typeid_with_size().type_id(),
+                    idl_types, idl_types_priority);
 
     fastdds::dds::xtypes::TypeObject dyn_type_object;
     if (fastdds::dds::RETCODE_OK !=

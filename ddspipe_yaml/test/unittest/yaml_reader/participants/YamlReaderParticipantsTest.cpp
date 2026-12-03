@@ -12,7 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <set>
 #include <sstream>
+#include <string>
+#include <vector>
 
 #include <cpp_utils/testing/gtest_aux.hpp>
 #include <gtest/gtest.h>
@@ -22,6 +25,7 @@
 
 #include <ddspipe_participants/configuration/DiscoveryServerParticipantConfiguration.hpp>
 #include <ddspipe_participants/configuration/EchoParticipantConfiguration.hpp>
+#include <ddspipe_participants/configuration/IdlTypesConfiguration.hpp>
 #include <ddspipe_participants/configuration/InitialPeersParticipantConfiguration.hpp>
 #include <ddspipe_participants/configuration/ParticipantConfiguration.hpp>
 #include <ddspipe_participants/configuration/SimpleParticipantConfiguration.hpp>
@@ -142,6 +146,59 @@ TEST(YamlReaderParticipantsTest, read_simple_participant_optional_fields)
     ASSERT_EQ(participant.transport, core::types::TransportDescriptors::udp_only);
     ASSERT_EQ(participant.ignore_participant_flags, core::types::IgnoreParticipantFlags::filter_same_process);
     ASSERT_TRUE(participant.topic_qos.is_reliable());
+}
+
+/**
+ * Test that the IDL configuration reads its optional fields on its own, keeping the order of the include paths,
+ * and that the simple participant configuration reads it from its IDL tag as well.
+ */
+TEST(YamlReaderParticipantsTest, read_idl_types_configuration)
+{
+    // Without the tags the defaults are kept
+    {
+        Yaml yml;
+
+        participants::IdlTypesConfiguration idl_types;
+        YamlReader::fill<participants::IdlTypesConfiguration>(idl_types, yml, LATEST);
+
+        ASSERT_TRUE(idl_types.paths.empty());
+        ASSERT_TRUE(idl_types.include_paths.empty());
+        ASSERT_TRUE(idl_types.priority);
+
+        participantid_to_yaml(yml, core::types::ParticipantId("simple_participant"));
+
+        const auto participant = YamlReader::get<participants::SimpleParticipantConfiguration>(yml, LATEST);
+
+        ASSERT_TRUE(participant.idl_types.paths.empty());
+        ASSERT_TRUE(participant.idl_types.include_paths.empty());
+        ASSERT_TRUE(participant.idl_types.priority);
+    }
+
+    Yaml yml;
+    yml[IDL_TAG][IDL_PATHS_TAG].push_back("types/Second.idl");
+    yml[IDL_TAG][IDL_PATHS_TAG].push_back("types/First.idl");
+    yml[IDL_TAG][IDL_INCLUDE_PATHS_TAG].push_back("include/z");
+    yml[IDL_TAG][IDL_INCLUDE_PATHS_TAG].push_back("include/a");
+    yml[IDL_TAG][IDL_PRIORITY_TAG] = false;
+
+    // The tools read it from sections that are not participants
+    {
+        const auto idl_types = YamlReader::get<participants::IdlTypesConfiguration>(yml, IDL_TAG, LATEST);
+
+        ASSERT_EQ(idl_types.paths, std::set<std::string>({"types/First.idl", "types/Second.idl"}));
+        ASSERT_EQ(idl_types.include_paths, std::vector<std::string>({"include/z", "include/a"}));
+        ASSERT_FALSE(idl_types.priority);
+    }
+
+    {
+        participantid_to_yaml(yml, core::types::ParticipantId("simple_participant"));
+
+        auto participant = YamlReader::get<participants::SimpleParticipantConfiguration>(yml, LATEST);
+
+        ASSERT_EQ(participant.idl_types.paths, std::set<std::string>({"types/First.idl", "types/Second.idl"}));
+        ASSERT_EQ(participant.idl_types.include_paths, std::vector<std::string>({"include/z", "include/a"}));
+        ASSERT_FALSE(participant.idl_types.priority);
+    }
 }
 
 /**

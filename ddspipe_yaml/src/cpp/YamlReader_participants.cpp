@@ -32,6 +32,7 @@
 #include <ddspipe_participants/configuration/XmlParticipantConfiguration.hpp>
 #include <ddspipe_participants/configuration/ParticipantConfiguration.hpp>
 #include <ddspipe_participants/configuration/EchoParticipantConfiguration.hpp>
+#include <ddspipe_participants/configuration/IdlTypesConfiguration.hpp>
 #include <ddspipe_participants/configuration/SimpleParticipantConfiguration.hpp>
 
 #include <ddspipe_yaml/Yaml.hpp>
@@ -116,6 +117,46 @@ participants::EchoParticipantConfiguration YamlReader::get(
 }
 
 //////////////////////////////////
+// IdlTypesConfiguration
+template<>
+DDSPIPE_YAML_DllAPI
+void YamlReader::fill(
+        participants::IdlTypesConfiguration& object,
+        const Yaml& yml,
+        const YamlReaderVersion version)
+{
+    // Optional IDL paths
+    if (is_tag_present(yml, IDL_PATHS_TAG))
+    {
+        object.paths = get_set<std::string>(yml, IDL_PATHS_TAG, version);
+    }
+
+    // Optional IDL include paths, kept in order as it is the search order
+    if (is_tag_present(yml, IDL_INCLUDE_PATHS_TAG))
+    {
+        const auto include_paths = get_list<std::string>(yml, IDL_INCLUDE_PATHS_TAG, version);
+        object.include_paths = {include_paths.begin(), include_paths.end()};
+    }
+
+    // Optional IDL priority
+    if (is_tag_present(yml, IDL_PRIORITY_TAG))
+    {
+        object.priority = get<bool>(yml, IDL_PRIORITY_TAG, version);
+    }
+}
+
+template<>
+DDSPIPE_YAML_DllAPI
+participants::IdlTypesConfiguration YamlReader::get(
+        const Yaml& yml,
+        const YamlReaderVersion version)
+{
+    participants::IdlTypesConfiguration object;
+    fill<participants::IdlTypesConfiguration>(object, yml, version);
+    return object;
+}
+
+//////////////////////////////////
 // SimpleParticipantConfiguration
 template<>
 DDSPIPE_YAML_DllAPI
@@ -140,23 +181,10 @@ void YamlReader::fill(
                         version);
     }
 
-    // Optional IDL types paths
-    if (YamlReader::is_tag_present(yml, IDL_TYPES_PATHS_TAG))
+    // Optional IDL configuration
+    if (is_tag_present(yml, IDL_TAG))
     {
-        object.idl_types_paths = YamlReader::get_set<std::string>(yml, IDL_TYPES_PATHS_TAG, version);
-    }
-
-    // Optional IDL include paths, kept in order as it is the search order
-    if (YamlReader::is_tag_present(yml, IDL_INCLUDE_PATHS_TAG))
-    {
-        const auto idl_include_paths = YamlReader::get_list<std::string>(yml, IDL_INCLUDE_PATHS_TAG, version);
-        object.idl_include_paths = {idl_include_paths.begin(), idl_include_paths.end()};
-    }
-
-    // Optional IDL types priority
-    if (YamlReader::is_tag_present(yml, IDL_TYPES_PRIORITY_TAG))
-    {
-        object.idl_types_priority = get<bool>(yml, IDL_TYPES_PRIORITY_TAG, version);
+        object.idl_types = get<participants::IdlTypesConfiguration>(yml, IDL_TAG, version);
     }
 
     if (YamlReader::is_tag_present(yml, EASY_MODE_TAG))

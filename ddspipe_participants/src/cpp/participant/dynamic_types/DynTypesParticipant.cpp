@@ -146,7 +146,7 @@ void DynTypesParticipant::DynTypesRtpsListener::notify_type_discovered_(
 {
     const auto configuration = std::dynamic_pointer_cast<SimpleParticipantConfiguration>(configuration_);
 
-    notify_type_discovered(type_info, type_name, *idl_types_, configuration && configuration->idl_types_priority,
+    notify_type_discovered(type_info, type_name, *idl_types_, configuration && configuration->idl_types.priority,
             configuration_->id, received_types_, *type_object_reader_);
 }
 
