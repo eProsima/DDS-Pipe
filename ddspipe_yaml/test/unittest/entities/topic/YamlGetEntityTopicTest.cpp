@@ -253,6 +253,54 @@ TEST(YamlGetEntityTopicTest, get_wildcard_topic_heritable)
     ASSERT_TRUE(utils::can_cast<core::types::WildcardDdsFilterTopic>(topic.get_reference()));
 }
 
+/**
+ * Test read the forwarding of unregister messages in the Topic QoS of a wildcard topic
+ *
+ * CASES:
+ * - Not set
+ * - Set to true and to false
+ * - Not a boolean
+ */
+TEST(YamlGetEntityTopicTest, get_wildcard_topic_forward_unregisters)
+{
+    // Not set
+    {
+        Yaml yml;
+        yml["topic"][TOPIC_NAME_TAG] = test::TOPIC_NAME;
+        yml["topic"][TOPIC_QOS_TAG][QOS_MAX_TX_RATE_TAG] = 10;
+
+        auto topic = YamlReader::get<core::types::WildcardDdsFilterTopic>(yml, "topic", LATEST);
+
+        ASSERT_FALSE(topic.topic_qos.get_reference().forward_unregisters.is_set());
+        ASSERT_EQ(topic.topic_qos.get_reference().forward_unregisters,
+                core::types::TopicQoS::DEFAULT_FORWARD_UNREGISTERS);
+    }
+
+    // Set to true and to false
+    for (bool value : {true, false})
+    {
+        Yaml yml;
+        yml["topic"][TOPIC_NAME_TAG] = test::TOPIC_NAME;
+        yml["topic"][TOPIC_QOS_TAG][QOS_FORWARD_UNREGISTERS_TAG] = value;
+
+        auto topic = YamlReader::get<core::types::WildcardDdsFilterTopic>(yml, "topic", LATEST);
+
+        ASSERT_TRUE(topic.topic_qos.get_reference().forward_unregisters.is_set());
+        ASSERT_EQ(topic.topic_qos.get_reference().forward_unregisters, value);
+    }
+
+    // Not a boolean
+    {
+        Yaml yml;
+        yml["topic"][TOPIC_NAME_TAG] = test::TOPIC_NAME;
+        yml["topic"][TOPIC_QOS_TAG][QOS_FORWARD_UNREGISTERS_TAG] = "not_a_boolean";
+
+        ASSERT_THROW(
+            YamlReader::get<core::types::WildcardDdsFilterTopic>(yml, "topic", LATEST),
+            eprosima::utils::ConfigurationException);
+    }
+}
+
 int main(
         int argc,
         char** argv)

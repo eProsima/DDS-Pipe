@@ -34,6 +34,7 @@ constexpr const bool TopicQoS::DEFAULT_KEYED;
 constexpr const float TopicQoS::DEFAULT_MAX_TX_RATE;
 constexpr const float TopicQoS::DEFAULT_MAX_RX_RATE;
 constexpr const unsigned int TopicQoS::DEFAULT_DOWNSAMPLING;
+constexpr const bool TopicQoS::DEFAULT_FORWARD_UNREGISTERS;
 
 utils::Fuzzy<TopicQoS> TopicQoS::default_topic_qos{};
 
@@ -62,7 +63,8 @@ bool TopicQoS::operator ==(
         this->max_tx_rate == other.max_tx_rate &&
         this->max_rx_rate == other.max_rx_rate &&
         this->downsampling == other.downsampling &&
-        this->endpoint_profile_name == other.endpoint_profile_name;
+        this->endpoint_profile_name == other.endpoint_profile_name &&
+        this->forward_unregisters == other.forward_unregisters;
 }
 
 bool TopicQoS::is_reliable() const noexcept
@@ -138,6 +140,11 @@ void TopicQoS::set_qos(
     {
         endpoint_profile_name.set_value(qos.endpoint_profile_name.get_value(), fuzzy_level);
     }
+
+    if (forward_unregisters.get_level() < fuzzy_level && qos.forward_unregisters.is_set())
+    {
+        forward_unregisters.set_value(qos.forward_unregisters.get_value(), fuzzy_level);
+    }
 }
 
 void TopicQoS::set_default_qos() noexcept
@@ -151,6 +158,7 @@ void TopicQoS::set_default_qos() noexcept
     this->max_tx_rate.set_value(DEFAULT_MAX_TX_RATE, utils::FuzzyLevelValues::fuzzy_level_default);
     this->max_rx_rate.set_value(DEFAULT_MAX_RX_RATE, utils::FuzzyLevelValues::fuzzy_level_default);
     this->downsampling.set_value(DEFAULT_DOWNSAMPLING, utils::FuzzyLevelValues::fuzzy_level_default);
+    this->forward_unregisters.set_value(DEFAULT_FORWARD_UNREGISTERS, utils::FuzzyLevelValues::fuzzy_level_default);
 }
 
 std::ostream& operator <<(
@@ -265,6 +273,7 @@ std::ostream& operator <<(
        << ";max_tx_rate(" << qos.max_tx_rate << ")"
        << ";max_rx_rate(" << qos.max_rx_rate << ")"
        << ";downsampling(" << qos.downsampling << ")"
+       << (qos.forward_unregisters ? ";forward_unregisters" : "")
        << (qos.endpoint_profile_name.is_set() ? ";endpoint_profile_name(" + qos.endpoint_profile_name.get_value() +
     ")" : "")
        << "}";
