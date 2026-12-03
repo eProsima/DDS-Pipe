@@ -141,7 +141,7 @@ void XmlDynTypesParticipant::XmlDynTypesDdsListener::notify_type_discovered_(
         const fastdds::dds::xtypes::TypeInformation& type_info,
         const std::string& type_name)
 {
-    notify_type_discovered(type_info, type_name, *idl_types_, configuration_->idl_types_priority,
+    notify_type_discovered(type_info, type_name, *idl_types_, configuration_->idl_types.priority,
             configuration_->id, received_types_, *type_object_reader_);
 }
 
