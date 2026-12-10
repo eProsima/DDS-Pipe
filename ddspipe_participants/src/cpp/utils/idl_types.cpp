@@ -116,12 +116,14 @@ fastdds::dds::xtypes::TypeIdentifier resolve_type_identifier(
         const std::map<std::string, fastdds::dds::xtypes::TypeIdentifier>& idl_types,
         bool idl_types_priority)
 {
-    const auto idl_type = idl_types.find(type_name);
-
-    if (idl_type != idl_types.end() &&
-            (idl_types_priority || fastdds::dds::xtypes::EK_COMPLETE != type_identifier._d()))
+    if (idl_types_priority || fastdds::dds::xtypes::EK_COMPLETE != type_identifier._d())
     {
-        return idl_type->second;
+        const auto idl_type = idl_types.find(type_name);
+
+        if (idl_type != idl_types.end())
+        {
+            return idl_type->second;
+        }
     }
 
     return type_identifier;

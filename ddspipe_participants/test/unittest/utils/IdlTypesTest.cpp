@@ -84,7 +84,8 @@ TEST(IdlTypesTest, load_keeps_first_definition)
 }
 
 /**
- * The type loaded from IDL is chosen by priority, or when the endpoint did not share its complete type.
+ * The IDL type replaces the discovered one if it has priority, and otherwise only when the complete type is not
+ * discovered.
  */
 TEST(IdlTypesTest, resolve_type_identifier)
 {
@@ -106,16 +107,13 @@ TEST(IdlTypesTest, resolve_type_identifier)
 
     const std::map<std::string, fastdds::dds::xtypes::TypeIdentifier> idl_types {{"Loaded", idl_identifier}};
 
-    // With priority, the type loaded from IDL is always chosen
     EXPECT_EQ(idl_identifier, participants::resolve_type_identifier("Loaded", complete_identifier, idl_types, true));
 
-    // Without priority, only when the endpoint did not share its complete type
     EXPECT_EQ(complete_identifier,
             participants::resolve_type_identifier("Loaded", complete_identifier, idl_types, false));
     EXPECT_EQ(idl_identifier, participants::resolve_type_identifier("Loaded", minimal_identifier, idl_types, false));
     EXPECT_EQ(idl_identifier, participants::resolve_type_identifier("Loaded", no_identifier, idl_types, false));
 
-    // A type not loaded from IDL keeps the one of the endpoint
     EXPECT_EQ(complete_identifier,
             participants::resolve_type_identifier("NotLoaded", complete_identifier, idl_types, true));
     EXPECT_EQ(no_identifier, participants::resolve_type_identifier("NotLoaded", no_identifier, idl_types, true));

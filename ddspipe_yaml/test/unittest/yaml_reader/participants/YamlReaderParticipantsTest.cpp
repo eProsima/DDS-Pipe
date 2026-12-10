@@ -154,7 +154,7 @@ TEST(YamlReaderParticipantsTest, read_simple_participant_optional_fields)
  */
 TEST(YamlReaderParticipantsTest, read_idl_types_configuration)
 {
-    // Without the tags the defaults are kept
+    // Check the defaults without the tags
     {
         Yaml yml;
 
@@ -181,7 +181,7 @@ TEST(YamlReaderParticipantsTest, read_idl_types_configuration)
     yml[IDL_TAG][IDL_INCLUDE_PATHS_TAG].push_back("include/a");
     yml[IDL_TAG][IDL_PRIORITY_TAG] = false;
 
-    // The tools read it from sections that are not participants
+    // Get it from a section that is not a participant (e.g. dds in the tools)
     {
         const auto idl_types = YamlReader::get<participants::IdlTypesConfiguration>(yml, IDL_TAG, LATEST);
 

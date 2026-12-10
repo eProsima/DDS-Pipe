@@ -54,16 +54,16 @@ utils::ReturnCode load_idl_types(
         std::vector<fastdds::dds::DynamicType::_ref_type>& types);
 
 /**
- * @brief Choose between the type identifier shared by an endpoint and the one loaded from IDL for its type.
+ * @brief Choose the type identifier to use for an endpoint.
  *
- * The types loaded from IDL are matched by name, and are chosen either by priority or because the endpoint did not
- * share its complete type.
+ * The IDL type with the same name replaces the discovered one if it has priority. Otherwise, it is only used when
+ * the complete type is not discovered (e.g. the endpoint has type propagation disabled).
  *
- * @param type_name Name of the type of the endpoint.
- * @param type_identifier Complete type identifier shared by the endpoint.
- * @param idl_types Complete type identifiers of the types loaded from IDL, by type name.
- * @param idl_types_priority Whether the types loaded from IDL take priority over the ones shared by the endpoints.
- * @return The type identifier to use for the type of the endpoint.
+ * @param type_name Name of the endpoint type.
+ * @param type_identifier Type identifier of the discovered type.
+ * @param idl_types Complete type identifiers of the IDL types, by type name.
+ * @param idl_types_priority Whether the IDL types replace the discovered ones.
+ * @return The type identifier to use.
  */
 DDSPIPE_PARTICIPANTS_DllAPI
 fastdds::dds::xtypes::TypeIdentifier resolve_type_identifier(
