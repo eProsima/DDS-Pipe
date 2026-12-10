@@ -18,10 +18,12 @@
 
 #pragma once
 
+#include <map>
 #include <string>
 #include <vector>
 
 #include <fastdds/dds/xtypes/dynamic_types/DynamicType.hpp>
+#include <fastdds/dds/xtypes/type_representation/detail/dds_xtypes_typeobject.hpp>
 
 #include <cpp_utils/ReturnCode.hpp>
 
@@ -50,6 +52,25 @@ utils::ReturnCode load_idl_types(
         const std::vector<std::string>& idl_paths,
         const std::vector<std::string>& include_paths,
         std::vector<fastdds::dds::DynamicType::_ref_type>& types);
+
+/**
+ * @brief Choose the type identifier to use for an endpoint.
+ *
+ * The IDL type with the same name replaces the discovered one if it has priority. Otherwise, it is only used when
+ * the complete type is not discovered (e.g. the endpoint has type propagation disabled).
+ *
+ * @param type_name Name of the endpoint type.
+ * @param type_identifier Type identifier of the discovered type.
+ * @param idl_types Complete type identifiers of the IDL types, by type name.
+ * @param idl_types_priority Whether the IDL types replace the discovered ones.
+ * @return The type identifier to use.
+ */
+DDSPIPE_PARTICIPANTS_DllAPI
+fastdds::dds::xtypes::TypeIdentifier resolve_type_identifier(
+        const std::string& type_name,
+        const fastdds::dds::xtypes::TypeIdentifier& type_identifier,
+        const std::map<std::string, fastdds::dds::xtypes::TypeIdentifier>& idl_types,
+        bool idl_types_priority);
 
 } /* namespace participants */
 } /* namespace ddspipe */

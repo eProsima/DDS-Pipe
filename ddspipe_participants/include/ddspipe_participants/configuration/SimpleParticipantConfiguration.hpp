@@ -15,10 +15,10 @@
 #pragma once
 
 #include <set>
-#include <vector>
 
 #include <ddspipe_core/types/dds/CustomTransport.hpp>
 #include <ddspipe_core/types/dds/DomainId.hpp>
+#include <ddspipe_participants/configuration/IdlTypesConfiguration.hpp>
 #include <ddspipe_participants/configuration/ParticipantConfiguration.hpp>
 #include <ddspipe_participants/library/library_dll.h>
 #include <ddspipe_participants/types/address/Address.hpp>
@@ -60,12 +60,7 @@ public:
     std::set<std::string> allowed_partition_list {};
     std::map<std::string, std::string> content_topic_filter_dict {};
 
-    // IDL files whose types resolve the endpoints that do not share them
-    std::set<std::string> idl_types_paths {};
-    // Directories where the includes of those IDL files are searched for, in order
-    std::vector<std::string> idl_include_paths {};
-    // Whether the types loaded from IDL take priority over the ones shared by the endpoints
-    bool idl_types_priority {true};
+    IdlTypesConfiguration idl_types {};
 
     core::types::TransportDescriptors transport {core::types::TransportDescriptors::builtin};
 
