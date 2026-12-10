@@ -131,7 +131,7 @@ void YamlReader::fill(
         object.paths = get_set<std::string>(yml, IDL_PATHS_TAG, version);
     }
 
-    // Optional IDL include paths, kept in order as it is the search order
+    // Optional IDL include paths (in search order)
     if (is_tag_present(yml, IDL_INCLUDE_PATHS_TAG))
     {
         const auto include_paths = get_list<std::string>(yml, IDL_INCLUDE_PATHS_TAG, version);

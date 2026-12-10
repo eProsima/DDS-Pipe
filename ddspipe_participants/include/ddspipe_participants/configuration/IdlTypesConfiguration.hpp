@@ -27,11 +27,11 @@ namespace participants {
  */
 struct IdlTypesConfiguration
 {
-    // IDL files whose types resolve the endpoints that do not share them
+    //! IDL files or directories to load the types from
     std::set<std::string> paths {};
-    // Directories where the includes of those IDL files are searched for, in order
+    //! Directories where the includes of those IDL files are searched for, in order
     std::vector<std::string> include_paths {};
-    // Whether the types loaded from IDL take priority over the ones shared by the endpoints
+    //! Whether the IDL types replace the discovered ones, or are only used when the type is not discovered
     bool priority {true};
 };
 
