@@ -66,6 +66,7 @@ constexpr const char* QOS_KEYED_TAG("keyed"); //! Kind of a topic (with or witho
 constexpr const char* QOS_MAX_TX_RATE_TAG("max-tx-rate"); //! Topic specific max transmission rate
 constexpr const char* QOS_MAX_RX_RATE_TAG("max-rx-rate"); //! Topic specific max reception rate
 constexpr const char* QOS_DOWNSAMPLING_TAG("downsampling"); //! Topic specific downsampling factor
+constexpr const char* QOS_FORWARD_UNREGISTERS_TAG("forward-unregisters"); //! Forward unregister messages too
 
 // Participant related tags
 constexpr const char* PARTICIPANT_KIND_TAG("kind");   //! Participant Kind

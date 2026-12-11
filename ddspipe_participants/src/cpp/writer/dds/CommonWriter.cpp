@@ -179,12 +179,25 @@ utils::ReturnCode CommonWriter::write_nts_(
         case core::types::ChangeKind::NOT_ALIVE_DISPOSED:
             return payload_pool_->dispose(writer_, &rtps_data, rtps_data.instanceHandle);
         case core::types::ChangeKind::NOT_ALIVE_UNREGISTERED:
+            if (!topic_.topic_qos.forward_unregisters)
+            {
+                // Only dispose messages are forwarded in this topic
+                logDebug(DDSPIPE_DDS_WRITER, "Not forwarding unregister message in topic " << topic_ << ".");
+                return utils::ReturnCode::RETCODE_OK;
+            }
             return payload_pool_->unregister_instance(writer_, &rtps_data, rtps_data.instanceHandle);
         case core::types::ChangeKind::NOT_ALIVE_DISPOSED_UNREGISTERED:
         {
             utils::ReturnCode ret = payload_pool_->dispose(writer_, &rtps_data, rtps_data.instanceHandle);
-            if (ret == utils::ReturnCode::RETCODE_OK)
+            if (ret != utils::ReturnCode::RETCODE_OK)
             {
+                return ret;
+            }
+            if (!topic_.topic_qos.forward_unregisters)
+            {
+                // Only the dispose is forwarded when unregister messages are not forwarded in this topic
+                logDebug(DDSPIPE_DDS_WRITER,
+                        "Only forwarding dispose message (instead of dispose + unregister) in topic " << topic_ << ".");
                 return ret;
             }
             return payload_pool_->unregister_instance(writer_, &rtps_data, rtps_data.instanceHandle);
