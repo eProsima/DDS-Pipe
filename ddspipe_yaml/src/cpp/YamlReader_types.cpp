@@ -452,6 +452,12 @@ void YamlReader::fill(
         object.downsampling.set_value(get_positive_int(yml, QOS_DOWNSAMPLING_TAG));
     }
 
+    // Forward unregisters optional
+    if (is_tag_present(yml, QOS_FORWARD_UNREGISTERS_TAG))
+    {
+        object.forward_unregisters.set_value(get<bool>(yml, QOS_FORWARD_UNREGISTERS_TAG, version));
+    }
+
     // Endpoint profile name optional
     if (is_tag_present(yml, ENDPOINT_PROFILE_NAME_TAG))
     {

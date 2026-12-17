@@ -147,6 +147,13 @@ TopicQoS
     //! XML profile name to use for endpoint QoS lookup
     utils::Fuzzy<std::string> endpoint_profile_name;
 
+    /**
+     * Whether the writers of the topic forward the unregister messages received in it.
+     * When false, only dispose messages are forwarded: a NOT_ALIVE_UNREGISTERED change is not forwarded,
+     * and a NOT_ALIVE_DISPOSED_UNREGISTERED change is forwarded as a NOT_ALIVE_DISPOSED one.
+     */
+    utils::Fuzzy<bool> forward_unregisters;
+
     /////////////////////////
     // GLOBAL VARIABLES
     /////////////////////////
@@ -194,6 +201,10 @@ TopicQoS
     //! Downsampling (Default = 1)
     DDSPIPE_CORE_DllAPI
     static constexpr const unsigned int DEFAULT_DOWNSAMPLING = 1;
+
+    //! Whether unregister messages are forwarded (Default = False)
+    DDSPIPE_CORE_DllAPI
+    static constexpr const bool DEFAULT_FORWARD_UNREGISTERS = false;
 };
 
 /**

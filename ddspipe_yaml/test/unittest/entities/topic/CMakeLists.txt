@@ -33,6 +33,7 @@ set(TEST_LIST
         get_wildcard_topic
         get_real_topic_heritable
         get_wildcard_topic_heritable
+        get_wildcard_topic_forward_unregisters
     )
 
 set(TEST_EXTRA_LIBRARIES

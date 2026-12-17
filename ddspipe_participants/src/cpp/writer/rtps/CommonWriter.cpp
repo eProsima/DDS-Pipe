@@ -198,6 +198,26 @@ utils::ReturnCode CommonWriter::write_nts_(
 {
     auto& rtps_data = dynamic_cast<RtpsPayloadData&>(data);
 
+    // Kind of the change to send: only dispose messages are forwarded, unless unregister messages are forwarded too
+    // in this topic
+    fastdds::rtps::ChangeKind_t change_kind = rtps_data.kind;
+    if (!topic_.topic_qos.forward_unregisters)
+    {
+        if (fastdds::rtps::ChangeKind_t::NOT_ALIVE_UNREGISTERED == change_kind)
+        {
+            logDebug(DDSPIPE_RTPS_COMMONWRITER,
+                    "Not forwarding unregister message in topic " << topic_.serialize() << ".");
+            return utils::ReturnCode::RETCODE_OK;
+        }
+        else if (fastdds::rtps::ChangeKind_t::NOT_ALIVE_DISPOSED_UNREGISTERED == change_kind)
+        {
+            logDebug(DDSPIPE_RTPS_COMMONWRITER,
+                    "Only forwarding dispose message (instead of dispose + unregister) in topic "
+                    << topic_.serialize() << ".");
+            change_kind = fastdds::rtps::ChangeKind_t::NOT_ALIVE_DISPOSED;
+        }
+    }
+
     if (rtps_history_->isFull())
     {
         // Remove the oldest cache change when the max history size is reached.
@@ -211,12 +231,12 @@ utils::ReturnCode CommonWriter::write_nts_(
     if (topic_.topic_qos.keyed)
     {
         new_change = rtps_history_->create_change(
-            rtps_data.kind,
+            change_kind,
             rtps_data.instanceHandle);
     }
     else
     {
-        new_change = rtps_history_->create_change(rtps_data.kind);
+        new_change = rtps_history_->create_change(change_kind);
     }
 
     // If still is not able to get a change, return an error code
@@ -281,9 +301,6 @@ utils::ReturnCode CommonWriter::fill_to_send_data_(
             return utils::ReturnCode::RETCODE_ERROR;
         }
     }
-
-    // Set Change kind
-    to_send_change_to_fill->kind = data.kind;
 
     // Set source time stamp to be the original one
     to_send_params.source_timestamp(data.source_timestamp);
