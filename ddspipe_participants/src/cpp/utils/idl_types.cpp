@@ -110,6 +110,25 @@ utils::ReturnCode load_idl_types(
     return utils::ReturnCode::RETCODE_OK;
 }
 
+fastdds::dds::xtypes::TypeIdentifier resolve_type_identifier(
+        const std::string& type_name,
+        const fastdds::dds::xtypes::TypeIdentifier& type_identifier,
+        const std::map<std::string, fastdds::dds::xtypes::TypeIdentifier>& idl_types,
+        bool idl_types_priority)
+{
+    if (idl_types_priority || fastdds::dds::xtypes::EK_COMPLETE != type_identifier._d())
+    {
+        const auto idl_type = idl_types.find(type_name);
+
+        if (idl_type != idl_types.end())
+        {
+            return idl_type->second;
+        }
+    }
+
+    return type_identifier;
+}
+
 } /* namespace participants */
 } /* namespace ddspipe */
 } /* namespace eprosima */
